@@ -98,3 +98,5 @@ cd backend && .venv/bin/python ../analysis/train_model.py
 .venv/bin/python ../analysis/weather_impact.py
 .venv/bin/python ../analysis/anova_test.py
 ```
+
+**`requirements.txt` is pinned to exact versions on purpose**, not a lower bound. `predictor_model.joblib` is a pickled scikit-learn object, and scikit-learn does not guarantee pickle compatibility across versions — installing a newer scikit-learn than the one that trained the model can fail to load it entirely (this actually happened during testing: 1.6.1 → 1.9.0 raised `AttributeError: Can't get attribute '_RemainderColsList'`). If you regenerate the model with a different scikit-learn version, re-pin `requirements.txt` to match what's in your venv (`uv pip list` or `pip freeze`) in the same commit.

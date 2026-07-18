@@ -80,10 +80,6 @@ export default function SeasonTracker({ options }: Props) {
   return (
     <div className="st-root">
       <form className="ff-root" onSubmit={handleLoadPlan}>
-        <p className="ff-intro">
-          Get your input schedule for the season, then check in partway through with the weather
-          you actually observed to see its estimated effect on your yield.
-        </p>
         <div className="ff-grid">
           <label className="ff-field">
             <span>Location (Agriblock)</span>

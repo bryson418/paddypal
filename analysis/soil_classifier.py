@@ -16,10 +16,8 @@ from pathlib import Path
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import (
-    accuracy_score, confusion_matrix, f1_score, precision_score, recall_score,
-)
+from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_validate
+from sklearn.metrics import confusion_matrix, f1_score, make_scorer, precision_score, recall_score
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
@@ -88,27 +86,40 @@ def main() -> None:
     X = df[NUMERIC_FEATURES + CATEGORICAL_FEATURES]
     y = df[TARGET]
 
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
-    print(f"Train: {len(Xtr)}  Test: {len(Xte)}  Classes: {dict(y.value_counts())}\n")
+    # 5-fold stratified CV instead of a single 70/30 split: a single split's
+    # accuracy has no error bar and can shift with the random_state alone.
+    # Reporting mean +/- std across folds is the honest version of this
+    # comparison, consistent with how the yield predictor is validated.
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+    scorers = {
+        "accuracy": "accuracy",
+        "precision": make_scorer(precision_score, pos_label="clay"),
+        "recall": make_scorer(recall_score, pos_label="clay"),
+        "f1": make_scorer(f1_score, pos_label="clay"),
+    }
+    print(f"5-fold stratified CV, n={len(df)}, Classes: {dict(y.value_counts())}\n")
 
     rows = []
     for name, clf in CLASSIFIERS.items():
         pipe = build_pipeline(clf)
-        pipe.fit(Xtr, ytr)
-        pred = pipe.predict(Xte)
+        cv_results = cross_validate(pipe, X, y, cv=cv, scoring=scorers)
         rows.append({
             "classifier": name,
-            "accuracy": round(accuracy_score(yte, pred), 4),
-            "precision": round(precision_score(yte, pred, pos_label="clay"), 4),
-            "recall": round(recall_score(yte, pred, pos_label="clay"), 4),
-            "f1": round(f1_score(yte, pred, pos_label="clay"), 4),
+            "accuracy": f"{cv_results['test_accuracy'].mean():.4f} +/- {cv_results['test_accuracy'].std():.4f}",
+            "precision": f"{cv_results['test_precision'].mean():.4f} +/- {cv_results['test_precision'].std():.4f}",
+            "recall": f"{cv_results['test_recall'].mean():.4f} +/- {cv_results['test_recall'].std():.4f}",
+            "f1": f"{cv_results['test_f1'].mean():.4f} +/- {cv_results['test_f1'].std():.4f}",
         })
-        cm = confusion_matrix(yte, pred, labels=sorted(y.unique()))
-        print(f"--- {name} --- confusion matrix (rows=true, cols=pred, labels={sorted(y.unique())})")
+
+        # Out-of-fold predictions across the whole dataset give a more stable
+        # confusion matrix than any single fold would.
+        oof_pred = cross_val_predict(pipe, X, y, cv=cv)
+        cm = confusion_matrix(y, oof_pred, labels=sorted(y.unique()))
+        print(f"--- {name} --- out-of-fold confusion matrix (rows=true, cols=pred, labels={sorted(y.unique())})")
         print(cm)
 
-    results = pd.DataFrame(rows).sort_values("accuracy", ascending=False)
-    print("\n=== Performance comparison (target: Soil Types) ===")
+    results = pd.DataFrame(rows)
+    print("\n=== 5-fold CV performance comparison (target: Soil Types), mean +/- std across folds ===")
     print(results.to_string(index=False))
     print(
         "\nBaseline (majority-class guess 'clay' every time) accuracy: "

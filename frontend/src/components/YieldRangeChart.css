@@ -20,16 +20,16 @@
 }
 
 .yrc-track {
-  fill: var(--blue-100);
+  fill: var(--accent-100);
 }
 
 .yrc-band {
-  fill: var(--blue-450);
+  fill: var(--accent-450);
   opacity: 0.55;
 }
 
 .yrc-median {
-  stroke: var(--blue-550);
+  stroke: var(--accent-550);
   stroke-width: 2;
 }
 
@@ -73,10 +73,10 @@
 }
 
 .yrc-key-swatch--track {
-  background: var(--blue-100);
+  background: var(--accent-100);
 }
 
 .yrc-key-swatch--band {
-  background: var(--blue-450);
+  background: var(--accent-450);
   opacity: 0.55;
 }

@@ -21,8 +21,8 @@ from pathlib import Path
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
+from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_validate
+from sklearn.metrics import confusion_matrix
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
@@ -61,24 +61,28 @@ def main() -> None:
     X = df[NUMERIC_FEATURES + CATEGORICAL_FEATURES]
     y = df[TARGET]
 
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
-    print(f"Train: {len(Xtr)}  Test: {len(Xte)}  Classes: {dict(y.value_counts())}\n")
+    # 5-fold stratified CV instead of a single 70/30 split -- a single split's
+    # accuracy has no error bar and can shift with the random_state alone.
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+    scorers = {"accuracy": "accuracy", "f1_macro": "f1_macro"}
+    print(f"5-fold stratified CV, n={len(df)}, Classes: {dict(y.value_counts())}\n")
 
     rows = []
     for name, clf in CLASSIFIERS.items():
         pipe = build_pipeline(clf)
-        pipe.fit(Xtr, ytr)
-        pred = pipe.predict(Xte)
+        cv_results = cross_validate(pipe, X, y, cv=cv, scoring=scorers)
         rows.append({
             "classifier": name,
-            "accuracy": round(accuracy_score(yte, pred), 4),
-            "f1_macro": round(f1_score(yte, pred, average="macro"), 4),
+            "accuracy": f"{cv_results['test_accuracy'].mean():.4f} +/- {cv_results['test_accuracy'].std():.4f}",
+            "f1_macro": f"{cv_results['test_f1_macro'].mean():.4f} +/- {cv_results['test_f1_macro'].std():.4f}",
         })
-        print(f"--- {name} --- confusion matrix (labels={sorted(y.unique())})")
-        print(confusion_matrix(yte, pred, labels=sorted(y.unique())))
 
-    results = pd.DataFrame(rows).sort_values("accuracy", ascending=False)
-    print("\n=== Performance comparison (target: Variety, pre-planting features only) ===")
+        oof_pred = cross_val_predict(pipe, X, y, cv=cv)
+        print(f"--- {name} --- out-of-fold confusion matrix (labels={sorted(y.unique())})")
+        print(confusion_matrix(y, oof_pred, labels=sorted(y.unique())))
+
+    results = pd.DataFrame(rows)
+    print("\n=== 5-fold CV performance comparison (target: Variety, pre-planting features only) ===")
     print(results.to_string(index=False))
     majority = y.value_counts(normalize=True).max()
     print(f"\nBaseline (always guess majority class '{y.mode()[0]}') accuracy: {round(majority, 4)}")

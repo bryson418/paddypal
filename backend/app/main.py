@@ -23,7 +23,7 @@ from app.schemas import (
     SeasonPlanResponse,
 )
 
-app = FastAPI(title="Paddy Yield Benchmark API")
+app = FastAPI(title="Paddy Pal API")
 
 # Comma-separated list of allowed origins, e.g. "https://your-app.vercel.app".
 # Defaults to the local Vite dev server so nothing needs to be set to run

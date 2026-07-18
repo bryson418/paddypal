@@ -48,7 +48,7 @@ export default function YieldRangeChart({
   const span = domainMax - domainMin || 1;
   const x = (v: number) => PAD + ((v - domainMin) / span) * (WIDTH - PAD * 2);
 
-  const statusColor = status ? `var(--status-${status})` : "var(--blue-550)";
+  const statusColor = status ? `var(--status-${status})` : "var(--accent-550)";
 
   return (
     <figure className="yrc-root" role="group" aria-label={`${title}: ${fmt(min)} to ${fmt(max)} ${unit}`}>

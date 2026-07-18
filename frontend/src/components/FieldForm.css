@@ -42,7 +42,7 @@
 .ff-field select:focus,
 .ff-field input:focus,
 .ff-field textarea:focus {
-  outline: 2px solid var(--blue-450);
+  outline: 2px solid var(--accent-450);
   outline-offset: 1px;
 }
 
@@ -64,7 +64,7 @@
 }
 
 .ff-suggestion:hover {
-  border-color: var(--blue-450);
+  border-color: var(--accent-450);
   color: var(--text-primary);
 }
 
@@ -85,7 +85,7 @@
   font-size: 15px;
   font-weight: 600;
   color: white;
-  background: var(--blue-450);
+  background: var(--accent-450);
   border: none;
   border-radius: 6px;
   cursor: pointer;
@@ -97,5 +97,5 @@
 }
 
 .ff-submit:hover:not(:disabled) {
-  background: var(--blue-550);
+  background: var(--accent-550);
 }

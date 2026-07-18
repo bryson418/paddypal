@@ -19,11 +19,16 @@ import SeasonTracker from "./components/SeasonTracker";
 import Methodology from "./components/Methodology";
 import "./App.css";
 
-type Tab = "benchmark" | "predict" | "advice" | "season" | "methodology";
+const NAV_LINKS = [
+  { id: "about", label: "About" },
+  { id: "predict", label: "Predict" },
+  { id: "compare", label: "Compare" },
+  { id: "season", label: "Season" },
+  { id: "ask", label: "Ask AI" },
+  { id: "methodology", label: "Methodology" },
+];
 
 function App() {
-  const [tab, setTab] = useState<Tab>("predict");
-
   const [options, setOptions] = useState<Options | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -79,91 +84,130 @@ function App() {
 
   return (
     <div className="app-root">
-      <header className="app-header">
-        <h1>Paddy Yield Check</h1>
-        <p>
-          Based on {"2,789"} historical field records from the Cuddalore delta region — compare
-          your yield to similar farms, or get a prediction for a field you haven't harvested yet.
-        </p>
-      </header>
-
-      <nav className="app-tabs">
-        <button
-          type="button"
-          className={tab === "predict" ? "app-tab app-tab--active" : "app-tab"}
-          onClick={() => setTab("predict")}
-        >
-          Predict my yield
-        </button>
-        <button
-          type="button"
-          className={tab === "season" ? "app-tab app-tab--active" : "app-tab"}
-          onClick={() => setTab("season")}
-        >
-          Growing season
-        </button>
-        <button
-          type="button"
-          className={tab === "advice" ? "app-tab app-tab--active" : "app-tab"}
-          onClick={() => setTab("advice")}
-        >
-          Ask for tips
-        </button>
-        <button
-          type="button"
-          className={tab === "benchmark" ? "app-tab app-tab--active" : "app-tab"}
-          onClick={() => setTab("benchmark")}
-        >
-          Compare to similar farms
-        </button>
-        <button
-          type="button"
-          className={tab === "methodology" ? "app-tab app-tab--active" : "app-tab"}
-          onClick={() => setTab("methodology")}
-        >
-          Methodology
-        </button>
+      <nav className="app-nav">
+        <a className="app-logo" href="#about">
+          Paddy <span>Pal</span>
+        </a>
+        <div className="app-nav-links">
+          {NAV_LINKS.map((link) => (
+            <a key={link.id} href={`#${link.id}`} className="app-nav-link">
+              {link.label}
+            </a>
+          ))}
+        </div>
       </nav>
 
       <main className="app-main">
-        {tab === "predict" && (
-          <>
-            {predictorLoadError && <p className="app-error">{predictorLoadError}</p>}
-            {predictorOptions && (
-              <PredictForm options={predictorOptions} submitting={predicting} onSubmit={handlePredict} />
-            )}
-            {predictError && <p className="app-error">{predictError}</p>}
-            {predictResult && <PredictResults request={predictResult.request} response={predictResult.response} />}
-          </>
-        )}
+        <section id="about" className="app-section app-hero">
+          <h1>Paddy Pal</h1>
+          <p className="app-hero-sub">
+            A yield benchmarking and prediction tool for paddy (rice) farmers, built on 2,789
+            historical field records from the Cuddalore and Kallakurichi districts of Tamil Nadu,
+            India.
+          </p>
 
-        {tab === "season" && (
-          <>
-            {loadError && <p className="app-error">{loadError}</p>}
-            {options && <SeasonTracker options={options} />}
-          </>
-        )}
+          <div className="app-about-grid">
+            <div>
+              <h3>What is paddy, and why does it matter?</h3>
+              <p>
+                Paddy is rice still in its husk after harvesting — the staple grain for roughly
+                half the world's population, and one of the most important food-security crops in
+                South and Southeast Asia. In India, paddy is grown predominantly during the{" "}
+                <strong>Kharif season</strong> (the June–September monsoon), with regional
+                varieties bred for local soil, water availability, and climate.
+              </p>
+              <p>
+                Beyond the grain itself, paddy cultivation supports rural economies through its
+                byproducts — straw for fodder and bedding, husk for fuel and construction material
+                — and shapes irrigation planning, labor cycles, and land use across entire farming
+                districts.
+              </p>
+            </div>
+            <div>
+              <h3>The research behind this tool</h3>
+              <p>
+                Paddy Pal is built on{" "}
+                <a href="/paddy_paper.pdf" target="_blank" rel="noopener noreferrer">
+                  Muthukumaran et al. (2023), "A Hybrid Machine Learning Model with Combined
+                  Wrapper Feature Selection Techniques to Improve the Yield of Paddy"
+                </a>{" "}
+                (IJECE 10(12)) — a paper proposing a five-method feature-selection ensemble and a
+                decision-tree-based recommendation approach for paddy yield.
+              </p>
+              <p>
+                Rather than taking that methodology on faith, every technique here was
+                independently re-implemented and re-tested against 2,789 real field records —
+                including the cases where the honest result was "this doesn't actually work on
+                this data." See the <a href="#methodology">Methodology</a> section for the full
+                account, caveats included.
+              </p>
+            </div>
+          </div>
+        </section>
 
-        {tab === "advice" && (
-          <>
-            {loadError && <p className="app-error">{loadError}</p>}
-            {options && <AdviceForm options={options} submitting={asking} onSubmit={handleAsk} />}
-            {adviceError && <p className="app-error">{adviceError}</p>}
-            {answer && <AdviceAnswer text={answer} />}
-          </>
-        )}
+        <section id="predict" className="app-section">
+          <h2>Predict my yield</h2>
+          <p className="app-section-intro">
+            Get a cross-validated yield prediction for a field you haven't harvested yet, from the
+            five factors known before planting.
+          </p>
+          {predictorLoadError && <p className="app-error">{predictorLoadError}</p>}
+          {predictorOptions && (
+            <PredictForm options={predictorOptions} submitting={predicting} onSubmit={handlePredict} />
+          )}
+          {predictError && <p className="app-error">{predictError}</p>}
+          {predictResult && <PredictResults request={predictResult.request} response={predictResult.response} />}
+        </section>
 
-        {tab === "benchmark" && (
-          <>
-            {loadError && <p className="app-error">{loadError}</p>}
-            {options && <FieldForm options={options} submitting={submitting} onSubmit={handleSubmit} />}
-            {error && <p className="app-error">{error}</p>}
-            {result && <ResultsPanel request={result.request} response={result.response} />}
-          </>
-        )}
+        <section id="compare" className="app-section">
+          <h2>Compare to similar farms</h2>
+          <p className="app-section-intro">
+            See where your actual yield ranks against historical peers who share your location,
+            variety, soil type, and sowing method.
+          </p>
+          {loadError && <p className="app-error">{loadError}</p>}
+          {options && <FieldForm options={options} submitting={submitting} onSubmit={handleSubmit} />}
+          {error && <p className="app-error">{error}</p>}
+          {result && <ResultsPanel request={result.request} response={result.response} />}
+        </section>
 
-        {tab === "methodology" && <Methodology />}
+        <section id="season" className="app-section">
+          <h2>Growing season tracker</h2>
+          <p className="app-section-intro">
+            Get your input schedule for the season, then check in partway through with what you
+            actually observed.
+          </p>
+          {loadError && <p className="app-error">{loadError}</p>}
+          {options && <SeasonTracker options={options} />}
+        </section>
+
+        <section id="ask" className="app-section">
+          <h2>Ask Paddy Pal</h2>
+          <p className="app-section-intro">
+            Ask about your field profile and get an answer grounded in this tool's benchmark data
+            and statistical results — not generic farming advice.
+          </p>
+          {loadError && <p className="app-error">{loadError}</p>}
+          {options && <AdviceForm options={options} submitting={asking} onSubmit={handleAsk} />}
+          {adviceError && <p className="app-error">{adviceError}</p>}
+          {answer && <AdviceAnswer text={answer} />}
+        </section>
+
+        <section id="methodology" className="app-section">
+          <h2>Methodology</h2>
+          <Methodology />
+        </section>
       </main>
+
+      <footer className="app-footer">
+        <p>
+          Built on Muthukumaran et al. (2023), IJECE 10(12), 45-61 —{" "}
+          <a href="/paddy_paper.pdf" target="_blank" rel="noopener noreferrer">
+            read the paper (PDF)
+          </a>
+          .
+        </p>
+      </footer>
     </div>
   );
 }

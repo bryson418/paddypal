@@ -31,10 +31,6 @@ export default function AdviceForm({ options, submitting, onSubmit }: Props) {
 
   return (
     <form className="ff-root" onSubmit={handleSubmit}>
-      <p className="ff-intro">
-        Ask about your field profile and get an answer grounded in this tool's benchmark data and
-        feature-selection results — not generic farming advice.
-      </p>
       <div className="ff-grid">
         <label className="ff-field">
           <span>Location (Agriblock)</span>

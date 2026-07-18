@@ -43,12 +43,25 @@ export default function Methodology() {
           they aren't known yet at decision time.
         </p>
         <p>
-          The model is validated with 5-fold cross-validation, reporting both R² (currently ~0.47,
-          meaning roughly half of yield variation is explained by these five factors) and — more
-          importantly — <em>interval coverage</em>: whether the predicted 80% interval actually
-          contains the true yield about 80% of the time on data the model never saw. A model can
-          have a mediocre R² and still be honest, if its uncertainty intervals are well-calibrated;
-          that's the property actually checked here, not just point accuracy.
+          The model is validated with 5-fold <strong>group</strong> cross-validation: folds are
+          split by (Agriblock × Variety × Soil Type × Nursery) combination, not by row, so no farm
+          in a test fold shares its full profile with any farm the model trained on. A plain
+          row-based split let the model partly memorize a combo's typical yield instead of
+          generalizing to unseen ones — group-based CV is the honest number. It reports both R²
+          (currently ~0.46, meaning roughly half of yield variation is explained by these five
+          factors) and — more importantly — <em>interval coverage</em>: whether the predicted 80%
+          interval actually contains the true yield about 80% of the time on data the model never
+          saw. A model can have a mediocre R² and still be honest, if its uncertainty intervals are
+          well-calibrated; that's the property actually checked here, not just point accuracy.
+        </p>
+        <p>
+          The feature-selection result is independently cross-checked by a completely different
+          method: a classical ANCOVA (OLS with Hectares as a continuous covariate and the four
+          categorical factors) tests each factor's significance directly. It agrees with the
+          feature-selection ensemble's backward elimination: only <strong>Hectares</strong> and{" "}
+          <strong>Variety</strong> come back statistically significant (p≈2×10⁻²⁸⁴ and p≈1×10⁻⁵);
+          Agriblock, Soil Type, and Nursery don't. Two unrelated methods landing on the same answer
+          is stronger evidence than either alone.
         </p>
       </section>
 
@@ -56,12 +69,12 @@ export default function Methodology() {
         <h2>Ask for tips</h2>
         <p>
           This calls an LLM (Gemini), but not as a general-purpose chatbot: every request is
-          grounded with the farmer's actual peer-group percentile data, the fixed input recipe, and
-          the predictor's own cross-validated metrics, injected as context before the question is
-          answered. The model is instructed to cite those numbers and to say plainly when a factor
-          (like soil type or sowing method) has been shown to barely matter, rather than manufacture
-          advice. The chart shown alongside each answer is the same real percentile data described
-          above, not something the LLM generated.
+          grounded with the farmer's actual peer-group percentile data, the fixed input recipe, the
+          predictor's cross-validated metrics, and the ANCOVA p-values above, injected as context
+          before the question is answered. The model is instructed to use those numbers rather than
+          its own general knowledge to judge which factors matter, to never state a specific number
+          it wasn't actually given, and to lead with the answer instead of a "based on historical
+          data" preamble.
         </p>
       </section>
 
@@ -74,36 +87,22 @@ export default function Methodology() {
           exactly one unique value across all 2,789 rows.
         </p>
         <p>
-          The weather check-in is a separate OLS regression: yield-per-hectare on farm factors plus
-          every weather variable, fit on the full historical dataset (past weather is known, unlike
-          a farmer's future weather). Only variables that come back statistically significant
-          (p&lt;0.05) are used to estimate a yield impact — insignificant ones are shown but
-          explicitly labeled as having no proven effect, so the app never invents advice from noise.
+          The weather check-in deliberately does <em>not</em> fit a regression to estimate each
+          weather variable's yield impact. Weather in this dataset takes only 6 distinct values in
+          the entire 2,789-row dataset — one fixed reading per Agriblock, with no per-farm or
+          per-season variation. That's nowhere near enough data to support a statistically
+          defensible causal estimate for 20 separate weather variables (an earlier version tried
+          exactly this fit; its design matrix had a condition number of ~4×10¹⁸, effectively
+          singular). Instead, the check-in compares what a farmer observed to their peer group's
+          historical average and reports the gap descriptively — above/below typical — with no
+          invented yield-impact number attached.
         </p>
         <p>
-          Each significant estimate carries a 95% confidence interval propagated from the
-          regression coefficient's own standard error — displayed as a range, not a single
-          misleadingly-precise number. Two caveats are surfaced directly in the app rather than
-          hidden: the CI doesn't additionally account for the peer group's historical average being
-          estimated from a small sample (~20–80 farms), and when multiple variables are checked in
-          together, summing their individual intervals assumes independence that isn't strictly
-          true, since they come from the same regression.
-        </p>
-        <p>
-          Only rainfall gets an actionable recommendation (irrigate/drain), because it's the one
-          variable a farmer can actually substitute for (a standard 1mm-rain ≈ 1mm-irrigation
-          water-balance rule of thumb — explicitly labeled as a convention, not a fitted estimate,
-          since irrigation amount isn't a column in this dataset at all). Temperature, humidity, and
-          wind speed can be statistically significant but are still not farmer-controllable in an
-          open field, so they're reported for expectation-setting only, never as an action item.
-        </p>
-        <p>
-          One collinearity issue was caught and fixed during development: each window's rainfall
-          and "accumulated intensity" columns summed to an exact constant (zero variance) across
-          every row — meaning AI carried no independent information at all. It was dropped entirely
-          from the regression rather than left in to silently produce arbitrary, unstable
-          coefficients — the same class of problem as the fixed recipe columns being collinear with
-          farm size, caught earlier in this project.
+          Only rainfall gets an actionable suggestion (irrigate/drain), and it's a plain water-
+          balance rule of thumb (1mm rain ≈ 1mm irrigation), explicitly labeled as a convention, not
+          a fitted estimate — irrigation amount isn't even a column in this dataset. Temperature,
+          humidity, and wind speed are shown for expectation-setting only, since they aren't
+          farmer-controllable in an open field regardless of what the data says about them.
         </p>
       </section>
 
@@ -116,20 +115,24 @@ export default function Methodology() {
         <ul>
           <li>
             A classifier predicting <strong>soil type</strong> from every other available feature
-            (variety, weather, yield, farm size) never beat the majority-class baseline — soil type
-            is a geological property, not caused by farming choices or outcomes, so this is the
-            expected result, not a bug.
+            (variety, weather, yield, farm size), evaluated with 5-fold cross-validation, never
+            beat the majority-class baseline (54.5% accuracy) — every classifier landed within
+            about 1-4 points below it. Soil type is a geological property, not caused by farming
+            choices or outcomes, so this is the expected result, not a bug.
           </li>
           <li>
             A classifier predicting <strong>which variety a farmer historically chose</strong> from
-            their location/soil/nursery/farm size also never beat baseline — variety choice isn't
-            correlated with those factors in this data.
+            their location/soil/nursery/farm size, also cross-validated, landed within about 2
+            points either side of the 38% majority-class baseline — variety choice isn't
+            meaningfully correlated with those factors in this data.
           </li>
           <li>
             An outcome-based variety <em>recommender</em> (simulate predicted yield under each of
             the 3 varieties, holding a farmer's profile fixed) produced "no meaningful difference"
-            for all 72 tested profiles — variety matters in aggregate, but not enough, holding
-            location/soil/nursery/size constant, to pick a confident winner for any specific farmer.
+            for all 24 distinct (Agriblock × Soil Type × Nursery) profiles in the data — variety
+            matters in aggregate (it's one of the two ANCOVA-significant factors above), but not
+            enough, holding location/soil/nursery/size constant, to pick a confident winner for any
+            specific farmer.
           </li>
         </ul>
       </section>

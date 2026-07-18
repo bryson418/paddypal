@@ -16,6 +16,7 @@ already lets us answer without training anything new.
 Run from the repo root:
     backend/.venv/bin/python analysis/variety_recommender.py
 """
+import json
 import sys
 from pathlib import Path
 
@@ -25,6 +26,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "backend"))
 
 from app import predictor  # noqa: E402
+
+GROUP_STATS_PATH = REPO_ROOT / "backend" / "app" / "data" / "group_stats.json"
 
 
 def recommend_variety(agriblock: str, soil_type: str, nursery: str, hectares: float) -> pd.DataFrame:
@@ -52,16 +55,39 @@ def describe_recommendation(df: pd.DataFrame) -> str:
     return f"Recommendation: {best['variety']} (predicted median {best['p50']:.0f} kg/ha, {gap:.0f} kg/ha ahead of the worst option)"
 
 
+def all_location_profiles() -> list[dict]:
+    # group_stats.json's 72 groups are keyed by (Agriblock, Variety, Soil Type,
+    # Nursery) -- but Variety is exactly the dimension this recommender varies,
+    # so iterating all 72 would re-test the same (Agriblock, Soil Type, Nursery)
+    # combo up to 3x redundantly. Dedupe down to the true 6x2x2 = 24 distinct
+    # location/soil/nursery profiles.
+    groups = json.loads(GROUP_STATS_PATH.read_text())["groups"]
+    seen = {}
+    for g in groups:
+        key = (g["agriblock"], g["soil_type"], g["nursery"])
+        seen[key] = dict(agriblock=g["agriblock"], soil_type=g["soil_type"], nursery=g["nursery"], hectares=2)
+    return list(seen.values())
+
+
 def main() -> None:
-    examples = [
-        dict(agriblock="Kurinjipadi", soil_type="alluvial", nursery="dry", hectares=2),
-        dict(agriblock="Panruti", soil_type="clay", nursery="wet", hectares=4),
-    ]
-    for profile in examples:
-        print(f"--- Profile: {profile} ---")
+    profiles = all_location_profiles()
+    print(f"Testing all {len(profiles)} distinct (Agriblock, Soil Type, Nursery) profiles at 2 ha:\n")
+
+    no_diff = 0
+    for profile in profiles:
         df = recommend_variety(**profile)
-        print(df.to_string(index=False))
-        print(describe_recommendation(df) + "\n")
+        verdict = describe_recommendation(df)
+        if verdict.startswith("No meaningful difference"):
+            no_diff += 1
+
+    print(f"{no_diff}/{len(profiles)} profiles show no meaningful difference among varieties.\n")
+
+    print("--- Example detail ---")
+    example = profiles[0]
+    print(f"Profile: {example}")
+    df = recommend_variety(**example)
+    print(df.to_string(index=False))
+    print(describe_recommendation(df))
 
 
 if __name__ == "__main__":
