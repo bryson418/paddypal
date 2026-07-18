@@ -1,0 +1,133 @@
+.st-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.st-plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.st-schedule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.st-schedule-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--gridline);
+  font-size: 14px;
+}
+
+.st-day {
+  color: var(--text-muted);
+  font-size: 12px;
+  min-width: 56px;
+}
+
+.st-label {
+  flex: 1;
+}
+
+.st-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.st-stage-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.st-stage-btn {
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--page);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.st-stage-btn--active {
+  border-color: var(--blue-450);
+  color: var(--blue-450);
+  font-weight: 600;
+}
+
+.st-checkin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.st-results {
+  border-top: 1px solid var(--gridline);
+  padding-top: 12px;
+}
+
+.st-gap {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.st-result-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.st-result-tab {
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--page);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.st-result-tab--active {
+  border-color: var(--blue-450);
+  color: var(--blue-450);
+  font-weight: 600;
+}
+
+.st-advice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.st-advice-item {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--page);
+  border-left: 3px solid var(--border);
+}
+
+.st-advice-item--actionable {
+  border-left-color: var(--blue-450);
+}

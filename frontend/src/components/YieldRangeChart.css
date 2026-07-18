@@ -1,0 +1,82 @@
+.yrc-root {
+  margin: 0;
+  padding: 16px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.yrc-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.yrc-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.yrc-track {
+  fill: var(--blue-100);
+}
+
+.yrc-band {
+  fill: var(--blue-450);
+  opacity: 0.55;
+}
+
+.yrc-median {
+  stroke: var(--blue-550);
+  stroke-width: 2;
+}
+
+.yrc-label {
+  font-size: 11px;
+  fill: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.yrc-label-median {
+  fill: var(--text-secondary);
+}
+
+.yrc-label-marker {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.yrc-key {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 8px 0 0;
+}
+
+.yrc-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.yrc-key-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.yrc-key-swatch--track {
+  background: var(--blue-100);
+}
+
+.yrc-key-swatch--band {
+  background: var(--blue-450);
+  opacity: 0.55;
+}

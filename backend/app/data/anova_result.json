@@ -1,0 +1,37 @@
+{
+  "model": "yield_per_ha ~ Hectares + Agriblock + Variety + SoilTypes + Nursery",
+  "overall_r2": 0.3775,
+  "factors": [
+    {
+      "factor": "Agriblock",
+      "p_value": 0.6284310722068657,
+      "partial_eta_sq": 0.0012,
+      "significant": false
+    },
+    {
+      "factor": "Variety",
+      "p_value": 1.0142706347995595e-05,
+      "partial_eta_sq": 0.0082,
+      "significant": true
+    },
+    {
+      "factor": "SoilTypes",
+      "p_value": 0.7650191746927896,
+      "partial_eta_sq": 0.0,
+      "significant": false
+    },
+    {
+      "factor": "Nursery",
+      "p_value": 0.5126356467690943,
+      "partial_eta_sq": 0.0002,
+      "significant": false
+    },
+    {
+      "factor": "Hectares",
+      "p_value": 2.1159146938604697e-284,
+      "partial_eta_sq": 0.3735,
+      "significant": true
+    }
+  ],
+  "note": "Two-way ANCOVA (OLS with categorical factors + Hectares as a continuous covariate) on the full historical dataset. partial_eta_sq is each factor's unique share of variance explained; significant means p<0.05."
+}

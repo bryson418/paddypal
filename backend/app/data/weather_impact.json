@@ -1,0 +1,145 @@
+{
+  "note": "Descriptive catalog only -- no fitted yield-impact coefficient. Weather in this dataset varies only at the Agriblock level (6 distinct readings total, no per-farm or per-season variation), which isn't enough data to support a statistically defensible per-variable causal estimate. The check-in feature compares an observed value to the farmer's peer group's historical average and reports the gap directly, without claiming a specific yield impact.",
+  "variables": [
+    {
+      "column": "30DRain( in mm)",
+      "label": "Rainfall",
+      "days": "0-30",
+      "stage": 0,
+      "stage_name": "Stage 1 (planting & establishment)"
+    },
+    {
+      "column": "Min temp_D1_D30",
+      "label": "Min temperature",
+      "days": "1-30",
+      "stage": 0,
+      "stage_name": "Stage 1 (planting & establishment)"
+    },
+    {
+      "column": "Max temp_D1_D30",
+      "label": "Max temperature",
+      "days": "1-30",
+      "stage": 0,
+      "stage_name": "Stage 1 (planting & establishment)"
+    },
+    {
+      "column": "Inst Wind Speed_D1_D30(in Knots)",
+      "label": "Wind speed",
+      "days": "1-30",
+      "stage": 0,
+      "stage_name": "Stage 1 (planting & establishment)"
+    },
+    {
+      "column": "Relative Humidity_D1_D30",
+      "label": "Relative humidity",
+      "days": "1-30",
+      "stage": 0,
+      "stage_name": "Stage 1 (planting & establishment)"
+    },
+    {
+      "column": "30_50DRain( in mm)",
+      "label": "Rainfall",
+      "days": "30-50",
+      "stage": 1,
+      "stage_name": "Stage 2 (vegetative/tillering)"
+    },
+    {
+      "column": "Min temp_D31_D60",
+      "label": "Min temperature",
+      "days": "31-60",
+      "stage": 1,
+      "stage_name": "Stage 2 (vegetative/tillering)"
+    },
+    {
+      "column": "Max temp_D31_D60",
+      "label": "Max temperature",
+      "days": "31-60",
+      "stage": 1,
+      "stage_name": "Stage 2 (vegetative/tillering)"
+    },
+    {
+      "column": "Inst Wind Speed_D31_D60(in Knots)",
+      "label": "Wind speed",
+      "days": "31-60",
+      "stage": 1,
+      "stage_name": "Stage 2 (vegetative/tillering)"
+    },
+    {
+      "column": "Relative Humidity_D31_D60",
+      "label": "Relative humidity",
+      "days": "31-60",
+      "stage": 1,
+      "stage_name": "Stage 2 (vegetative/tillering)"
+    },
+    {
+      "column": "51_70DRain(in mm)",
+      "label": "Rainfall",
+      "days": "51-70",
+      "stage": 2,
+      "stage_name": "Stage 3 (reproductive/flowering)"
+    },
+    {
+      "column": "Min temp_D61_D90",
+      "label": "Min temperature",
+      "days": "61-90",
+      "stage": 2,
+      "stage_name": "Stage 3 (reproductive/flowering)"
+    },
+    {
+      "column": "Max temp_D61_D90",
+      "label": "Max temperature",
+      "days": "61-90",
+      "stage": 2,
+      "stage_name": "Stage 3 (reproductive/flowering)"
+    },
+    {
+      "column": "Inst Wind Speed_D61_D90(in Knots)",
+      "label": "Wind speed",
+      "days": "61-90",
+      "stage": 2,
+      "stage_name": "Stage 3 (reproductive/flowering)"
+    },
+    {
+      "column": "Relative Humidity_D61_D90",
+      "label": "Relative humidity",
+      "days": "61-90",
+      "stage": 2,
+      "stage_name": "Stage 3 (reproductive/flowering)"
+    },
+    {
+      "column": "71_105DRain(in mm)",
+      "label": "Rainfall",
+      "days": "71-105",
+      "stage": 3,
+      "stage_name": "Stage 4 (ripening)"
+    },
+    {
+      "column": "Min temp_D91_D120",
+      "label": "Min temperature",
+      "days": "91-120",
+      "stage": 3,
+      "stage_name": "Stage 4 (ripening)"
+    },
+    {
+      "column": "Max temp_D91_D120",
+      "label": "Max temperature",
+      "days": "91-120",
+      "stage": 3,
+      "stage_name": "Stage 4 (ripening)"
+    },
+    {
+      "column": "Inst Wind Speed_D91_D120(in Knots)",
+      "label": "Wind speed",
+      "days": "91-120",
+      "stage": 3,
+      "stage_name": "Stage 4 (ripening)"
+    },
+    {
+      "column": "Relative Humidity_D91_D120",
+      "label": "Relative humidity",
+      "days": "91-120",
+      "stage": 3,
+      "stage_name": "Stage 4 (ripening)"
+    }
+  ]
+}

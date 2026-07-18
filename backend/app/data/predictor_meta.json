@@ -1,0 +1,55 @@
+{
+  "features": [
+    "Hectares",
+    "Variety",
+    "Agriblock",
+    "Soil Types",
+    "Nursery"
+  ],
+  "categorical_features": [
+    "Variety",
+    "Agriblock",
+    "Soil Types",
+    "Nursery"
+  ],
+  "quantiles": [
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9
+  ],
+  "options": {
+    "agriblock": [
+      "Chinnasalem",
+      "Cuddalore",
+      "Kallakurichi",
+      "Kurinjipadi",
+      "Panruti",
+      "Sankarapuram"
+    ],
+    "variety": [
+      "CO_43",
+      "delux ponni",
+      "ponmani"
+    ],
+    "soil_type": [
+      "alluvial",
+      "clay"
+    ],
+    "nursery": [
+      "dry",
+      "wet"
+    ]
+  },
+  "hectares_range": [
+    1.0,
+    6.0
+  ],
+  "cv_metrics": {
+    "median_r2": 0.4557,
+    "coverage_80pct_interval": 0.8045,
+    "coverage_50pct_interval": 0.5124
+  },
+  "feature_selection_note": "Features chosen by replicating the wrapper FS ensemble (Backward Elimination, RF-based stepwise selection, RF SelectFromModel, RFE, Gradient Boosting importance -- unioned) from Muthukumaran et al. (2023) -- see analysis/feature_selection.py -- restricted to attributes known before the season starts. Soil Types and Nursery move median R^2 by only ~0.2 percentage points over Hectares+Variety+Agriblock alone, within noise."
+}
